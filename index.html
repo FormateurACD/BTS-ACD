@@ -344,6 +344,46 @@ body.dark-mode #acd-digital-background{opacity:.52}
 body.dark-mode header{background:linear-gradient(125deg,rgba(5,24,17,.91),rgba(13,57,38,.88),rgba(5,29,21,.93))}
 @media(prefers-reduced-motion:reduce){#acd-digital-background{display:none}}
 
+
+/* Finitions esthétiques : verre dépoli, halo d'en-tête et cartes premium */
+header{isolation:isolate}
+header::before,header::after{content:"";position:absolute;pointer-events:none;z-index:-1;border-radius:50%;filter:blur(2px)}
+header::before{width:min(54vw,650px);height:min(54vw,650px);right:-12%;top:-62%;background:radial-gradient(circle,rgba(191,239,197,.24),rgba(191,239,197,0) 68%)}
+header::after{width:min(42vw,500px);height:min(42vw,500px);left:-13%;bottom:-65%;background:radial-gradient(circle,rgba(87,190,139,.28),rgba(87,190,139,0) 70%)}
+header h1,header p,header .badge,header .logo{position:relative;z-index:1}
+header h1{text-shadow:0 3px 18px rgba(0,0,0,.2);letter-spacing:-.035em}
+header p{opacity:.92;letter-spacing:.08em}
+.badge{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.17);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.logo{border:1px solid rgba(255,255,255,.55)}
+.section-title{position:relative;width:fit-content;max-width:100%;margin:0 auto 38px;padding:0 68px 15px;letter-spacing:-.025em}
+.section-title::before,.section-title::after{content:"";position:absolute;top:50%;width:48px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#70a987)}
+.section-title::before{left:0}
+.section-title::after{right:0;transform:scaleX(-1)}
+.card,.folder{position:relative;overflow:hidden;isolation:isolate;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card{background:rgba(255,255,255,.84);border:1px solid rgba(75,135,99,.2);box-shadow:0 8px 26px rgba(20,65,43,.09),inset 0 1px rgba(255,255,255,.8)}
+.card::before{content:"";position:absolute;top:0;left:22px;right:22px;height:3px;border-radius:0 0 5px 5px;background:linear-gradient(90deg,rgba(83,155,111,0),rgba(83,155,111,.8),rgba(83,155,111,0))}
+.card:hover{border-color:rgba(91,167,119,.48);box-shadow:0 18px 38px rgba(20,65,43,.17),inset 0 1px rgba(255,255,255,.85)}
+.folder{background:rgba(255,255,255,.76);border:1px solid rgba(75,135,99,.18);box-shadow:0 8px 26px rgba(20,65,43,.08)}
+.folder summary{background:linear-gradient(110deg,rgba(225,238,230,.96),rgba(238,247,240,.9));border-bottom:1px solid rgba(67,119,85,.12)}
+.folder summary::after{transition:transform .25s ease}
+.folder[open] summary::after{transform:rotate(180deg)}
+.folder-content{background:rgba(250,253,250,.72)}
+.btn{box-shadow:0 5px 14px rgba(20,65,43,.14);border-color:rgba(255,255,255,.35)}
+.btn:focus-visible,.folder summary:focus-visible,.side-nav a:focus-visible{outline:3px solid #82c99a;outline-offset:3px}
+body.dark-mode .badge{background:rgba(190,230,202,.13);color:#d8f2df;border-color:rgba(190,230,202,.24)}
+body.dark-mode .section-title::before,body.dark-mode .section-title::after{background:linear-gradient(90deg,transparent,#70b98b)}
+body.dark-mode .card{background:rgba(27,41,34,.84);border-color:rgba(111,161,128,.25);box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.035)}
+body.dark-mode .card::before{background:linear-gradient(90deg,transparent,rgba(115,194,143,.85),transparent)}
+body.dark-mode .card:hover{border-color:rgba(125,201,151,.55);box-shadow:0 18px 38px rgba(0,0,0,.38),0 0 22px rgba(68,151,98,.1)}
+body.dark-mode .folder{background:rgba(27,41,34,.82);border-color:rgba(111,161,128,.24)}
+body.dark-mode .folder summary{background:linear-gradient(110deg,rgba(38,61,48,.96),rgba(29,53,40,.92));border-bottom-color:rgba(150,205,166,.12)}
+body.dark-mode .folder-content{background:rgba(22,35,28,.8)}
+@media(max-width:600px){
+ .section-title{padding:0 38px 12px;margin-bottom:26px}
+ .section-title::before,.section-title::after{width:26px}
+ .card{padding:23px}
+}
+
 </style>
 </head>
 
