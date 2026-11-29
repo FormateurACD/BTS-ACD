@@ -664,7 +664,7 @@ class="logo">
     columns=Array.from({length:Math.ceil(w/(font*1.65))},()=>Math.random()*-h/font);
   }
   function draw(t){
-    if(t-last<16){requestAnimationFrame(draw);return;}last=t;
+    if(t-last<38){requestAnimationFrame(draw);return;}last=t;
     ctx.clearRect(0,0,w,h);
     const dark=document.body.classList.contains('dark-mode');
     // Matrix : caractères plus sombres et nets en mode clair.
@@ -687,60 +687,72 @@ class="logo">
       if(y>h&&Math.random()>.97)columns[i]=0;
       columns[i]+=.5+Math.random()*.65;
     }
-    // ADN : hélice dessinée en courbes continues, avec reconstruction progressive.
-    const cy=h*.5,amp=Math.min(48,w*.078),step=w<600?23:27;
+    // Explosion de particules et téléportation de l'hélice après trois clics.
+    const cy=h*.5,amp=Math.min(48,w*.078),step=w<600?27:31;
+    // Au repos, l'ADN reste immobile. La poussière se déclenche au clic.
     dnaX=anchorX;
-    const top=-h*.12,bottom=h*1.12,span=bottom-top;
+    if(t<effectUntil){
+      for(let n=0;n<18;n++){
+        const yy=Math.random()*h,angle=yy*.025+phase+(Math.random()<.5?0:Math.PI);
+        const px=dnaX+Math.sin(angle)*amp,spread=(Math.random()-.5)*22;
+        const life=.45+Math.random()*.55;
+        dust.push({x:px+spread,y:yy,vx:(Math.random()-.5)*3.2,vy:(Math.random()-.5)*2.5,
+          r:.8+Math.random()*2.4,life,max:life});
+      }
+    }
+    for(let i=dust.length-1;i>=0;i--){
+      const p=dust[i];p.x+=p.vx;p.y+=p.vy;p.life-=.012;
+      if(p.life<=0){dust.splice(i,1);continue;}
+      ctx.globalAlpha=Math.max(0,p.life/p.max)*.82;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=dark?'#83ffd0':(i%2?'#168dba':'#d99a32');
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=7;ctx.fill();
+    }
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
+    const strandColors=dark?['#5cf0c5','#65aaff']:['#087f55','#1768b5'];
     if(t<burstUntil){
       for(const particle of burst){
-        particle.x+=particle.vx;particle.y+=particle.vy;particle.vy+=.025;particle.vx*=.992;particle.life-=.012;
+        particle.x+=particle.vx;particle.y+=particle.vy;particle.vy+=.035;particle.life-=.018;
         ctx.globalAlpha=Math.max(0,particle.life);
         ctx.beginPath();ctx.arc(particle.x,particle.y,particle.r,0,Math.PI*2);
-        ctx.fillStyle=particle.color;ctx.shadowColor=particle.color;ctx.shadowBlur=8;ctx.fill();
+        ctx.fillStyle=particle.color;ctx.shadowColor=particle.color;ctx.shadowBlur=12;ctx.fill();
       }
       ctx.globalAlpha=1;ctx.shadowBlur=0;
     }else{
-      const progress=t<effectUntil?Math.max(0,Math.min(1,(t-burstUntil)/930)):1;
-      const ease=1-Math.pow(1-progress,3);
-      const visibleBottom=top+span*ease;
-      const strandColors=dark?['#6dffd0','#76aaff']:['#087f55','#1768b5'];
-      const glowColors=dark?['rgba(90,255,207,.32)','rgba(105,164,255,.3)']:['rgba(8,127,85,.2)','rgba(23,104,181,.18)'];
-      // Les deux brins sont tracés en une seule courbe fluide.
-      for(let strand=0;strand<2;strand++){
-        const angleOffset=strand*Math.PI;
-        ctx.beginPath();
-        for(let y=top;y<=visibleBottom;y+=2){
-          const a=y*.025+phase+angleOffset,x=dnaX+Math.sin(a)*amp;
-          if(y===top)ctx.moveTo(x,cy+y);else ctx.lineTo(x,cy+y);
-        }
-        const grad=ctx.createLinearGradient(dnaX-amp,0,dnaX+amp,0);
-        grad.addColorStop(0,strandColors[strand]);grad.addColorStop(.5,dark?'#e4fff5':'#b9ead2');grad.addColorStop(1,strandColors[strand]);
-        ctx.strokeStyle=grad;ctx.lineWidth=w<600?3.2:4.2;ctx.lineCap='round';
-        ctx.shadowColor=glowColors[strand];ctx.shadowBlur=dark?13:8;ctx.stroke();ctx.shadowBlur=0;
+    const cx=dnaX,top=-h*.12,bottom=h*1.12;
+    const recompose=Math.max(0,Math.min(1,(t-burstUntil)/520));
+    ctx.globalAlpha=t<effectUntil?Math.max(.08,recompose):1;
+    for(let strand=0;strand<2;strand++){
+      ctx.beginPath();
+      for(let y=top;y<=bottom;y+=2){
+        const a=y*.025+phase+strand*Math.PI;
+        const x=cx+Math.sin(a)*amp;
+        if(y===top)ctx.moveTo(x,cy+y);else ctx.lineTo(x,cy+y);
       }
-      // Barreaux réguliers, avec profondeur et extrémités lumineuses.
-      for(let y=top+8;y<=visibleBottom;y+=step){
-        const a=y*.025+phase,x1=dnaX+Math.sin(a)*amp,x2=dnaX+Math.sin(a+Math.PI)*amp,yy=cy+y;
-        const depth=(Math.cos(a)+1)/2;
-        ctx.globalAlpha=.48+depth*.5;
-        ctx.beginPath();ctx.moveTo(x1,yy);ctx.lineTo(x2,yy);
-        ctx.strokeStyle=dark?'rgba(224,255,245,.78)':'rgba(36,78,62,.58)';
-        ctx.lineWidth=w<600?1.5:2;ctx.stroke();
-        [[x1,dark?'#7fffd4':'#159b70'],[x2,dark?'#8dbaff':'#287bc0']].forEach(([x,color])=>{
-          ctx.beginPath();ctx.arc(x,yy,w<600?2.7:3.3,0,Math.PI*2);
-          ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=dark?9:5;ctx.fill();ctx.shadowBlur=0;
-        });
-        ctx.globalAlpha=1;
-      }
-      // Un reflet discret parcourt l'hélice pendant sa remise en place.
-      if(progress>0&&progress<1){
-        const y=visibleBottom;
-        ctx.beginPath();ctx.arc(dnaX+Math.sin(y*.025+phase)*amp,cy+y,5,0,Math.PI*2);
-        ctx.fillStyle=dark?'#eafff7':'#ffffff';ctx.shadowColor=dark?'#7fffd4':'#42b883';ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;
-      }
+      ctx.strokeStyle=strandColors[strand];ctx.lineWidth=5;
+      ctx.shadowColor=strandColors[strand];ctx.shadowBlur=dark?17:10;ctx.stroke();ctx.shadowBlur=0;
+      ctx.lineWidth=1.5;ctx.strokeStyle=dark?'rgba(230,255,246,.7)':'rgba(255,255,255,.82)';ctx.stroke();
     }
-    ctx.globalAlpha=1;phase+=.009;
-    requestAnimationFrame(draw);
+    let index=0;
+    for(let y=top;y<=bottom;y+=step){
+      const a=y*.025+phase;
+      const x1=cx+Math.sin(a)*amp,x2=cx+Math.sin(a+Math.PI)*amp,yy=cy+y;
+      const front=Math.cos(a);
+      const pair=pairs[index++%pairs.length];
+      ctx.beginPath();ctx.moveTo(x1,yy);ctx.lineTo(x2,yy);
+      ctx.strokeStyle=dark?'rgba(225,255,245,.62)':'rgba(25,65,48,.42)';ctx.lineWidth=2.2;ctx.stroke();
+      [[x1,pair[0],strandColors[0]],[x2,pair[1],strandColors[1]]].forEach(([x,label,color])=>{
+        ctx.beginPath();ctx.arc(x,yy,7,0,Math.PI*2);
+        ctx.fillStyle=pair[2];ctx.shadowColor=pair[2];ctx.shadowBlur=dark?15:9;ctx.fill();ctx.shadowBlur=0;
+        ctx.fillStyle='#fff';ctx.font='bold 9px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,yy+.5);
+      });
+      // petits repères lumineux sur les côtés
+      if(index%2===0){ctx.beginPath();ctx.arc(cx,yy,2.2,0,Math.PI*2);ctx.fillStyle=dark?'#a4ffe1':'#087f55';ctx.fill();}
+    }
+    }
+    ctx.globalAlpha=1;
+    // Fin du dessin de l'hélice (le Matrix continue pendant l'explosion).
+    phase+=.014;requestAnimationFrame(draw);
   }
 
   function breakDNA(){
