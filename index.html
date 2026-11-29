@@ -328,7 +328,7 @@ body.dark-mode .coming{background:#3a4840;color:#d4ded7}
 
 
 /* Fond animé ADN × Matrix */
-#acd-digital-background{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.34}
+#acd-digital-background{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.58}
 body>header,body>.welcome-banner,body>.page-layout,body>footer{position:relative;z-index:1}
 body>.home-button{position:fixed;top:16px;left:16px;z-index:1100}
 body>.theme-toggle{position:fixed;top:16px;right:16px;z-index:1100}
@@ -607,10 +607,10 @@ class="logo">
     last=t;
     ctx.clearRect(0,0,w,h);
     const dark=document.body.classList.contains('dark-mode');
-    const green=dark?'#4dff9a':'#18794e';
+    const green=dark?'#4dff9a':'#087b43';
     ctx.font=font+'px monospace';
     ctx.fillStyle=green;
-    ctx.globalAlpha=dark?.52:.25;
+    ctx.globalAlpha=dark?.52:.48;
     for(let i=0;i<columns.length;i++){
       const x=i*font*1.7,y=columns[i]*font;
       const ch=chars[Math.floor(Math.random()*chars.length)];
@@ -631,7 +631,7 @@ class="logo">
         const x=helixX+Math.sin(angle+strand*Math.PI)*amplitude;
         if(y===-h*.08)ctx.moveTo(x,centerY+y);else ctx.lineTo(x,centerY+y);
       }
-      ctx.strokeStyle=dark?(strand?'rgba(75,255,190,.75)':'rgba(91,190,255,.72)'):(strand?'rgba(20,126,82,.48)':'rgba(40,113,166,.4)');
+      ctx.strokeStyle=dark?(strand?'rgba(75,255,190,.75)':'rgba(91,190,255,.72)'):(strand?'rgba(0,145,75,.72)':'rgba(20,105,170,.62)');
       ctx.stroke();
     }
     for(let y=-h*.05;y<h*1.05;y+=step){
@@ -641,11 +641,11 @@ class="logo">
       const yy=centerY+y;
       const pulse=(Math.sin(angle*1.7)+1)/2;
       ctx.beginPath();ctx.moveTo(x1,yy);ctx.lineTo(x2,yy);
-      ctx.strokeStyle=dark?'rgba(130,255,190,'+(.16+pulse*.26)+')':'rgba(35,120,82,'+(.1+pulse*.2)+')';
+      ctx.strokeStyle=dark?'rgba(130,255,190,'+(.16+pulse*.26)+')':'rgba(0,125,65,'+(.22+pulse*.3)+')';
       ctx.lineWidth=1.1;ctx.stroke();
       for(const x of [x1,x2]){
         ctx.beginPath();ctx.arc(x,yy,2.1,0,Math.PI*2);
-        ctx.fillStyle=dark?'rgba(132,255,190,.78)':'rgba(35,120,82,.55)';ctx.fill();
+        ctx.fillStyle=dark?'rgba(132,255,190,.78)':'rgba(0,125,65,.82)';ctx.fill();
       }
     }
     phase+=.012;
