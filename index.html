@@ -659,8 +659,19 @@ class="logo">
     ctx.font='600 '+font+'px monospace';ctx.textAlign='left';
     for(let i=0;i<columns.length;i++){
       const x=i*font*1.65,y=columns[i]*font;
-      ctx.fillStyle=dark?'rgba(75,255,151,.62)':'rgba(0,48,25,.82)';
-      ctx.fillText(chars[Math.floor(Math.random()*chars.length)],x,y);
+      const glyph=chars[Math.floor(Math.random()*chars.length)];
+      if(dark){
+        ctx.fillStyle='rgba(75,255,151,.62)';
+      }else if(glyph==='A'||glyph==='T'){
+        ctx.fillStyle='rgba(0,112,190,.96)';
+      }else if(glyph==='C'||glyph==='G'){
+        ctx.fillStyle='rgba(190,105,0,.96)';
+      }else if(glyph==='0'||glyph==='1'){
+        ctx.fillStyle='rgba(18,55,105,.92)';
+      }else{
+        ctx.fillStyle='rgba(0,105,65,.9)';
+      }
+      ctx.fillText(glyph,x,y);
       if(y>h&&Math.random()>.97)columns[i]=0;
       columns[i]+=.5+Math.random()*.65;
     }
