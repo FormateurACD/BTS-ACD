@@ -658,10 +658,10 @@ class="logo">
     dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-    font=w<600?13:16;
+    font=w<600?11:13;
     dnaX=w*(w<650?.77:.82);anchorX=dnaX;
     clickZone.style.left='calc('+(w<650?77:82)+'% - '+(w<650?48:62)+'px)';
-    columns=Array.from({length:Math.ceil(w/(font*1.65))},()=>Math.random()*-h/font);
+    columns=Array.from({length:Math.ceil(w/(font*1.12))},()=>Math.random()*-h/font);
   }
   function draw(t){
     if(t-last<55){requestAnimationFrame(draw);return;}last=t;
@@ -670,7 +670,7 @@ class="logo">
     // Matrix : caractères plus sombres et nets en mode clair.
     ctx.font='600 '+font+'px monospace';ctx.textAlign='left';
     for(let i=0;i<columns.length;i++){
-      const x=i*font*1.65,y=columns[i]*font;
+      const x=i*font*1.12,y=columns[i]*font;
       const glyph=chars[Math.floor(Math.random()*chars.length)];
       if(dark){
         ctx.fillStyle='rgba(75,255,151,.62)';
