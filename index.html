@@ -321,6 +321,11 @@ body.dark-mode .sidebar{background:#0d281d;border:1px solid #355643}
 body.dark-mode .home-button{background:#1b2922;color:#bce4c9;border-color:#76b78c}
 body.dark-mode .home-button:hover{background:#263d30}
 body.dark-mode .theme-toggle{background:#dcefe1;color:#174b35;border-color:#dcefe1}
+.background-toggle{position:fixed;top:68px;right:16px;z-index:1100;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 14px;background:#1b4332;color:#fff;font:700 .82rem 'Segoe UI',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;transition:transform .2s,background .25s}
+.background-toggle:hover{transform:translateY(-2px)}
+body.dark-mode .background-toggle{background:#dcefe1;color:#174b35;border-color:#dcefe1}
+body.background-hidden #acd-digital-background,body.background-hidden #dna-click-zone{display:none!important}
+@media(max-width:600px){.background-toggle{top:55px;right:10px;padding:7px 10px;font-size:.75rem}}
 body.dark-mode footer{background:#0b2118}
 body.dark-mode .coming{background:#3a4840;color:#d4ded7}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
@@ -414,6 +419,7 @@ body:not(.dark-mode) .folder{background:#f8fcf8}
 ← Retour à l'accueil
 </a>
 <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Mode nuit</button>
+<button class="background-toggle" id="backgroundToggle" type="button" aria-pressed="true">Masquer le code</button>
 
 <header>
 
@@ -642,6 +648,26 @@ class="logo">
 })();
 </script>
 
+
+<script>
+(function(){
+  const button=document.getElementById('backgroundToggle');
+  if(!button)return;
+  let hidden=false;
+  try{hidden=localStorage.getItem('bts-acd-background')==='hidden';}catch(e){}
+  function apply(){
+    document.body.classList.toggle('background-hidden',hidden);
+    button.textContent=hidden?'Afficher le code':'Masquer le code';
+    button.setAttribute('aria-pressed',String(!hidden));
+  }
+  apply();
+  button.addEventListener('click',function(){
+    hidden=!hidden;
+    try{localStorage.setItem('bts-acd-background',hidden?'hidden':'visible');}catch(e){}
+    apply();
+  });
+})();
+</script>
 
 <script>
 (function(){
