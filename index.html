@@ -650,7 +650,7 @@ class="logo">
   const ctx=canvas.getContext('2d');if(!ctx)return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   let w=0,h=0,dpr=1,font=15,last=0,phase=0,columns=[];
-  let dnaX=0,clickCount=0,burstUntil=0,burst=[],burstOrigin={x:0,y:0};
+  let dnaX=0,anchorX=0,clickCount=0,burstUntil=0,burst=[],dust=[],burstOrigin={x:0,y:0};
   const clickZone=document.getElementById('dna-click-zone');
   const chars='01アイウエオカキクケコサシスセソDNAACGT';
   const pairs=[['A','T','#28a9e0'],['T','A','#28a9e0'],['C','G','#e4a12d'],['G','C','#e4a12d']];
@@ -659,7 +659,7 @@ class="logo">
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
     font=w<600?13:16;
-    dnaX=w*(w<650?.77:.82);
+    dnaX=w*(w<650?.77:.82);anchorX=dnaX;
     clickZone.style.left='calc('+(w<650?77:82)+'% - '+(w<650?48:62)+'px)';
     columns=Array.from({length:Math.ceil(w/(font*1.65))},()=>Math.random()*-h/font);
   }
@@ -689,6 +689,26 @@ class="logo">
     }
     // Explosion de particules et téléportation de l'hélice après trois clics.
     const cy=h*.5,amp=Math.min(48,w*.078),step=w<600?27:31;
+    // L'hélice dérive doucement : elle laisse une poussière lumineuse qui s'efface derrière elle.
+    dnaX=anchorX+Math.sin(t*.00022)*w*.105;
+    dnaX=Math.max(amp+18,Math.min(w-amp-18,dnaX));
+    if(t>=burstUntil){
+      for(let n=0;n<10;n++){
+        const yy=Math.random()*h,angle=yy*.025+phase+(Math.random()<.5?0:Math.PI);
+        const px=dnaX+Math.sin(angle)*amp,spread=(Math.random()-.5)*18;
+        dust.push({x:px+spread,y:yy,vx:-.25-Math.random()*1.25,vy:(Math.random()-.5)*1.1,
+          r:.7+Math.random()*2.2,life:.45+Math.random()*.55,max:.45+Math.random()*.55});
+      }
+    }
+    for(let i=dust.length-1;i>=0;i--){
+      const p=dust[i];p.x+=p.vx;p.y+=p.vy;p.life-=.012;
+      if(p.life<=0){dust.splice(i,1);continue;}
+      ctx.globalAlpha=Math.max(0,p.life/p.max)*.82;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=dark?'#83ffd0':(i%2?'#168dba':'#d99a32');
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=7;ctx.fill();
+    }
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
     const strandColors=dark?['#5cf0c5','#65aaff']:['#087f55','#1768b5'];
     if(t<burstUntil){
       for(const particle of burst){
@@ -747,8 +767,8 @@ class="logo">
     }
     burstOrigin.y=h*.5;burstUntil=performance.now()+720;
     const options=[.62,.70,.77,.84,.91,.95].filter(v=>Math.abs(v*w-dnaX)>Math.min(170,w*.24));
-    dnaX=w*(options.length?options[Math.floor(Math.random()*options.length)]:.68);
-    clickZone.style.left='calc('+(dnaX/w*100)+'% - '+(w<650?48:62)+'px)';
+    anchorX=w*(options.length?options[Math.floor(Math.random()*options.length)]:.68);dnaX=anchorX;dust=[];
+    clickZone.style.left='calc('+(anchorX/w*100)+'% - '+(w<650?48:62)+'px)';
   });
     resize();window.addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
 })();
