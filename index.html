@@ -650,7 +650,7 @@ class="logo">
   const ctx=canvas.getContext('2d');if(!ctx)return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   let w=0,h=0,dpr=1,font=15,last=0,phase=0,columns=[];
-  let dnaX=0,anchorX=0,clickCount=0,burstUntil=0,effectUntil=0,burst=[],dust=[],burstOrigin={x:0,y:0};
+  let dnaX=0,anchorX=0,clickCount=0,burstUntil=0,effectUntil=0,burst=[],dust=[],burstOrigin={x:0,y:0},hoveringDNA=false,hoverCooldown=0;
   const clickZone=document.getElementById('dna-click-zone');
   const chars='01アイウエオカキクケコサシスセソDNAACGT';
   const pairs=[['A','T','#28a9e0'],['T','A','#28a9e0'],['C','G','#e4a12d'],['G','C','#e4a12d']];
@@ -755,13 +755,7 @@ class="logo">
     phase+=.014;requestAnimationFrame(draw);
   }
 
-  clickZone.addEventListener('click',()=>{
-    clickCount++;
-    clickZone.title='Encore '+(3-clickCount)+' clic(s)…';
-    if(clickCount<3)return;
-
-    // La destruction ne se produit qu'au troisième clic.
-    clickCount=0;clickZone.title='Clique 3 fois sur l’ADN…';
+  function breakDNA(){
     const now=performance.now();
     burst=[];dust=[];
     const colors=['#5cf0c5','#65aaff','#28a9e0','#e4a12d','#ffffff'];
@@ -772,7 +766,28 @@ class="logo">
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:1+Math.random()*3,
         life:.8+Math.random()*.4,color:colors[Math.floor(Math.random()*colors.length)]});
     }
-    burstUntil=now+720;effectUntil=now+1550;
+    burstUntil=now+620;effectUntil=now+1550;
+  }
+  clickZone.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch')return;
+    const rect=clickZone.getBoundingClientRect(),y=e.clientY;
+    const localY=y-h*.5,amp=Math.min(48,w*.078),angle=localY*.025+phase;
+    const strandA=dnaX+Math.sin(angle)*amp;
+    const strandB=dnaX+Math.sin(angle+Math.PI)*amp;
+    const near=Math.min(Math.abs(e.clientX-strandA),Math.abs(e.clientX-strandB))<13;
+    if(near&&!hoveringDNA&&performance.now()>hoverCooldown){
+      hoveringDNA=true;hoverCooldown=performance.now()+850;breakDNA();
+    }else if(!near){hoveringDNA=false;}
+  });
+  clickZone.addEventListener('pointerleave',()=>{hoveringDNA=false;});
+  clickZone.addEventListener('click',()=>{
+    clickCount++;
+    clickZone.title='Encore '+(3-clickCount)+' clic(s)…';
+    if(clickCount<3)return;
+
+    // La destruction ne se produit qu'au troisième clic.
+    clickCount=0;clickZone.title='Clique 3 fois sur l’ADN…';
+    breakDNA();
     const options=[.62,.70,.77,.84,.91,.95].filter(v=>Math.abs(v*w-dnaX)>Math.min(170,w*.24));
     anchorX=w*(options.length?options[Math.floor(Math.random()*options.length)]:.68);dnaX=anchorX;dust=[];
     clickZone.style.left='calc('+(anchorX/w*100)+'% - '+(w<650?48:62)+'px)';
