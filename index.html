@@ -649,7 +649,7 @@ class="logo">
   if(!canvas)return;
   const ctx=canvas.getContext('2d');if(!ctx)return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  let w=0,h=0,dpr=1,font=15,last=0,phase=0,columns=[];
+  let w=0,h=0,dpr=1,font=15,last=0,phase=0,columns=[],nextEaster=0,easterUntil=0,easterMessage='';
   let dnaX=0,anchorX=0,clickCount=0,burstUntil=0,effectUntil=0,burst=[],dust=[],burstOrigin={x:0,y:0},hoveringDNA=false,hoverCooldown=0;
   const clickZone=document.getElementById('dna-click-zone');
   const chars='01アイウエオカキクケコサシスセソDNAACGT';
@@ -664,7 +664,7 @@ class="logo">
     columns=Array.from({length:Math.ceil(w/(font*1.65))},()=>Math.random()*-h/font);
   }
   function draw(t){
-    if(t-last<38){requestAnimationFrame(draw);return;}last=t;
+    if(t-last<55){requestAnimationFrame(draw);return;}last=t;
     ctx.clearRect(0,0,w,h);
     const dark=document.body.classList.contains('dark-mode');
     // Matrix : caractères plus sombres et nets en mode clair.
@@ -685,7 +685,7 @@ class="logo">
       }
       ctx.fillText(glyph,x,y);
       if(y>h&&Math.random()>.97)columns[i]=0;
-      columns[i]+=.5+Math.random()*.65;
+      columns[i]+=.20+Math.random()*.28;
     }
     // Explosion de particules et téléportation de l'hélice après trois clics.
     const cy=h*.5,amp=Math.min(48,w*.078),step=w<600?27:31;
@@ -751,8 +751,24 @@ class="logo">
     }
     }
     ctx.globalAlpha=1;
+    // Easter eggs discrets : petites apparitions aléatoires dans le code.
+    if(!nextEaster||t>nextEaster){
+      const secrets=['YOUYOU TE SURVEILLE','POMMERIT-JAUDY','ACD • 42','BONNE REVISION !','0101 • ADN • 1010'];
+      easterMessage=secrets[Math.floor(Math.random()*secrets.length)];
+      easterUntil=t+2600;nextEaster=t+22000+Math.random()*26000;
+    }
+    if(t<easterUntil){
+      const alpha=Math.min(1,(easterUntil-t)/650,(t-(easterUntil-2600))/500);
+      ctx.save();ctx.globalAlpha=Math.max(0,alpha)*.78;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='800 '+(w<600?13:17)+'px Segoe UI, sans-serif';
+      ctx.fillStyle=dark?'#a7ffd0':'#087f55';
+      ctx.shadowColor=dark?'#4dffad':'#62c98c';ctx.shadowBlur=14;
+      ctx.fillText(easterMessage,w*.5,Math.max(34,h*.16));
+      ctx.restore();
+    }
     // Fin du dessin de l'hélice (le Matrix continue pendant l'explosion).
-    phase+=.014;requestAnimationFrame(draw);
+    phase+=.0065;requestAnimationFrame(draw);
   }
 
   function breakDNA(){
