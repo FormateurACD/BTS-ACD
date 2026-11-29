@@ -326,38 +326,6 @@ body.dark-mode .coming{background:#3a4840;color:#d4ded7}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 
-/* Frise animée : les quatre univers du BTS ACD */
-.ecosystem-strip{position:relative;isolation:isolate;overflow:hidden;max-width:1200px;margin:26px auto 8px;padding:34px 28px 30px;border:1px solid #d6e5d9;border-radius:24px;background:linear-gradient(115deg,#f7fbf6 0%,#e9f4eb 48%,#f4f8ed 100%);box-shadow:0 10px 28px rgba(27,67,50,.08)}
-.ecosystem-heading{text-align:center;position:relative;z-index:2}
-.ecosystem-kicker{font-size:.75rem;letter-spacing:.18em;font-weight:800;color:#548565}
-.ecosystem-heading h2{margin:8px 0;color:#1b4332;font-size:clamp(1.35rem,3vw,2rem)}
-.ecosystem-heading p{color:#587064;font-size:1rem}
-.ecosystem-links{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
-.eco-chip{display:flex;align-items:center;justify-content:center;gap:10px;min-height:66px;padding:12px 14px;border:1px solid rgba(42,91,62,.13);border-radius:16px;background:rgba(255,255,255,.82);color:#244b36;text-decoration:none;font-weight:750;box-shadow:0 4px 12px rgba(20,65,43,.05);transition:transform .28s ease,box-shadow .28s ease,background .28s ease}
-.eco-chip:hover{transform:translateY(-5px);box-shadow:0 12px 22px rgba(20,65,43,.13);background:#fff}
-.eco-icon{display:inline-block;font-size:1.55rem;animation:ecoFloat 3.8s ease-in-out infinite}
-.eco-biodiversity .eco-icon{animation-delay:-.8s}.eco-agronomy .eco-icon{animation-delay:-1.6s}.eco-digital .eco-icon{animation-delay:-2.4s}
-@keyframes ecoFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
-.eco-orbit{position:absolute;z-index:0;width:180px;height:180px;border:1px solid rgba(83,139,99,.13);border-radius:50%;pointer-events:none;animation:ecoOrbit 24s linear infinite}
-.eco-orbit-one{top:-115px;left:8%}.eco-orbit-two{bottom:-145px;right:9%;width:220px;height:220px;animation-direction:reverse}
-@keyframes ecoOrbit{to{transform:rotate(360deg)}}
-#tim,#bio-ecologie,#agronomie{scroll-margin-top:22px}
-#tim .folder summary{background:linear-gradient(100deg,#e5f0e8,#edf5ed)}
-#bio-ecologie .folder summary{background:linear-gradient(100deg,#e1f1e8,#edf6ee)}
-#agronomie .folder summary{background:linear-gradient(100deg,#e8f0df,#f2f6e9)}
-body.dark-mode .ecosystem-strip{background:linear-gradient(115deg,#17271e,#20382a 48%,#1b3024);border-color:#355542;box-shadow:0 10px 28px rgba(0,0,0,.2)}
-body.dark-mode .ecosystem-heading h2{color:#d9f0df}
-body.dark-mode .ecosystem-heading p,body.dark-mode .ecosystem-kicker{color:#a9cbb3}
-body.dark-mode .eco-chip{background:#263b2e;border-color:#3a5944;color:#e0f0e4}
-body.dark-mode .eco-chip:hover{background:#304b39}
-body.dark-mode .eco-orbit{border-color:rgba(151,207,163,.12)}
-body.dark-mode #tim .folder summary,body.dark-mode #bio-ecologie .folder summary,body.dark-mode #agronomie .folder summary{background:#263d30;color:#d9f0df}
-.reveal-ready{opacity:0;transform:translateY(16px);transition:opacity .65s ease,transform .65s ease}
-.reveal-ready.is-visible{opacity:1;transform:translateY(0)}
-@media(max-width:850px){.ecosystem-strip{margin:18px 16px 6px;padding:28px 18px}.ecosystem-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.ecosystem-strip{margin:14px 10px 4px;padding:24px 14px;border-radius:18px}.ecosystem-links{gap:9px}.eco-chip{justify-content:flex-start;min-height:58px;padding:10px;font-size:.88rem}.eco-icon{font-size:1.35rem}.ecosystem-heading p{font-size:.9rem}}
-@media(prefers-reduced-motion:reduce){.eco-icon,.eco-orbit{animation:none!important}.reveal-ready{opacity:1;transform:none;transition:none}}
-
 </style>
 </head>
 
@@ -394,21 +362,7 @@ class="logo">
 </section>
 
 
-<section class="ecosystem-strip" aria-label="Les quatre univers du BTS ACD">
-  <div class="ecosystem-heading">
-    <span class="ecosystem-kicker">UN ÉCOSYSTÈME DE SAVOIRS</span>
-    <h2>Du vivant au numérique, tout est connecté</h2>
-    <p>Explorer, expérimenter et comprendre les agroécosystèmes.</p>
-  </div>
-  <div class="ecosystem-links">
-    <a class="eco-chip eco-genetics" href="#bio-ecologie"><span class="eco-icon">🧬</span><span>Génétique & vivant</span></a>
-    <a class="eco-chip eco-biodiversity" href="#agronomie"><span class="eco-icon">🐞</span><span>Biodiversité</span></a>
-    <a class="eco-chip eco-agronomy" href="#agronomie"><span class="eco-icon">🌱</span><span>Agronomie</span></a>
-    <a class="eco-chip eco-digital" href="#tim"><span class="eco-icon">💻</span><span>Sciences numériques</span></a>
-  </div>
-  <span class="eco-orbit eco-orbit-one" aria-hidden="true"></span>
-  <span class="eco-orbit eco-orbit-two" aria-hidden="true"></span>
-</section>
+
 
 <div class="page-layout">
 <aside class="sidebar" aria-label="Menu de navigation">
@@ -600,9 +554,9 @@ class="logo">
   });
   const revealItems=document.querySelectorAll('.card,.folder,.welcome-banner,.section-title');
   if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    revealItems.forEach(el=>el.classList.add('reveal-ready'));
+    revealItems.forEach(el=>{el.style.opacity='0';el.style.transform='translateY(16px)';el.style.transition='opacity .65s ease,transform .65s ease';});
     const observer=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}});
+      entries.forEach(entry=>{if(entry.isIntersecting){entry.target.style.opacity='1';entry.target.style.transform='translateY(0)';observer.unobserve(entry.target);}});
     },{threshold:.08});
     revealItems.forEach(el=>observer.observe(el));
   }
