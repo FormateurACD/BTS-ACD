@@ -758,21 +758,23 @@ class="logo">
   clickZone.addEventListener('click',()=>{
     clickCount++;
     clickZone.title='Encore '+(3-clickCount)+' clic(s)…';
+    if(clickCount<3)return;
+
+    // La destruction ne se produit qu'au troisième clic.
+    clickCount=0;clickZone.title='Clique 3 fois sur l’ADN…';
     const now=performance.now();
     burst=[];dust=[];
     const colors=['#5cf0c5','#65aaff','#28a9e0','#e4a12d','#ffffff'];
-    for(let i=0;i<130;i++){
-      const angle=Math.random()*Math.PI*2,speed=1+Math.random()*6;
+    for(let i=0;i<150;i++){
+      const angle=Math.random()*Math.PI*2,speed=1.5+Math.random()*7;
       const yy=(Math.random()-.5)*h*.9,a=yy*.025+phase+(Math.random()<.5?0:Math.PI);
       burst.push({x:dnaX+Math.sin(a)*Math.min(48,w*.078),y:h*.5+yy,
         vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:1+Math.random()*3,
         life:.8+Math.random()*.4,color:colors[Math.floor(Math.random()*colors.length)]});
     }
-    burstUntil=now+430;effectUntil=now+1550;
-    if(clickCount<3)return;
-    clickCount=0;clickZone.title='Clique 3 fois sur l’ADN…';
+    burstUntil=now+720;effectUntil=now+1550;
     const options=[.62,.70,.77,.84,.91,.95].filter(v=>Math.abs(v*w-dnaX)>Math.min(170,w*.24));
-    anchorX=w*(options.length?options[Math.floor(Math.random()*options.length)]:.68);dnaX=anchorX;dust=[];effectUntil=performance.now()+1550;
+    anchorX=w*(options.length?options[Math.floor(Math.random()*options.length)]:.68);dnaX=anchorX;dust=[];
     clickZone.style.left='calc('+(anchorX/w*100)+'% - '+(w<650?48:62)+'px)';
   });
     resize();window.addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
