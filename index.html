@@ -286,6 +286,45 @@ margin:10px 0;
   .welcome-banner::after{background:linear-gradient(0deg,rgba(13,40,26,.88),rgba(13,40,26,.2));}
 }
 
+
+/* Thème, finitions et animations */
+:root{color-scheme:light}
+body{transition:background .35s ease,color .35s ease}
+header{background:linear-gradient(125deg,#174b35,#3f8f67,#65a77a);background-size:200% 200%;animation:headerFlow 12s ease infinite;position:relative;overflow:hidden}
+@keyframes headerFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.logo{transition:transform .35s ease,box-shadow .35s ease}
+.logo:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 12px 28px rgba(0,0,0,.24)}
+.card,.folder,.sidebar,.welcome-banner{transition:background .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease,transform .3s ease}
+.card{border:1px solid rgba(36,91,64,.08)}
+.card:hover{transform:translateY(-7px);box-shadow:0 14px 32px rgba(20,65,43,.16)}
+.btn{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(0,0,0,.16)}
+.folder summary{transition:background .25s ease,padding .25s ease}
+.folder summary:hover{padding-left:36px}
+.theme-toggle{position:fixed;top:18px;right:18px;z-index:1100;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:11px 16px;background:#1b4332;color:#fff;font:700 .95rem 'Segoe UI',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;transition:transform .2s,background .25s}
+.theme-toggle:hover{transform:translateY(-2px) scale(1.03)}
+@media(max-width:600px){.theme-toggle{top:10px;right:10px;padding:9px 11px;font-size:.82rem}.home-button{max-width:48%;}}
+body.dark-mode{color-scheme:dark;background:#101a16;color:#e5eee8}
+body.dark-mode header{background:linear-gradient(125deg,#102d22,#174b35,#286747);background-size:200% 200%}
+body.dark-mode .badge{background:#d5eadb;color:#174b35}
+body.dark-mode .container,body.dark-mode .main-content{color:#e5eee8}
+body.dark-mode .section-title{color:#a8d8b7}
+body.dark-mode .card,body.dark-mode .folder{background:#1b2922;color:#e5eee8;border:1px solid #30483a;box-shadow:0 8px 24px rgba(0,0,0,.24)}
+body.dark-mode .card h2{color:#a8d8b7}
+body.dark-mode .card p,body.dark-mode .empty-folder{color:#d0ddd4}
+body.dark-mode .folder summary{background:#263d30;color:#d9f0df}
+body.dark-mode .folder summary small{color:#bad2c1}
+body.dark-mode .folder-content{background:#1b2922}
+body.dark-mode .welcome-banner{box-shadow:0 12px 32px rgba(0,0,0,.4)}
+body.dark-mode .welcome-banner img{background:#152a1e}
+body.dark-mode .sidebar{background:#0d281d;border:1px solid #355643}
+body.dark-mode .home-button{background:#1b2922;color:#bce4c9;border-color:#76b78c}
+body.dark-mode .home-button:hover{background:#263d30}
+body.dark-mode .theme-toggle{background:#dcefe1;color:#174b35;border-color:#dcefe1}
+body.dark-mode footer{background:#0b2118}
+body.dark-mode .coming{background:#3a4840;color:#d4ded7}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 
@@ -294,6 +333,7 @@ margin:10px 0;
 <a class="home-button" href="https://formateuracd.github.io/Accueil/" aria-label="Retour à l'accueil">
 ← Retour à l'accueil
 </a>
+<button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Mode nuit</button>
 
 <header>
 
@@ -487,6 +527,35 @@ class="logo">
     toggle.setAttribute('aria-expanded', String(!collapsed));
     toggle.setAttribute('aria-label', collapsed ? 'Développer le menu' : 'Réduire le menu');
   });
+})();
+</script>
+
+
+<script>
+(function(){
+  const button=document.getElementById('themeToggle');
+  if(!button)return;
+  let dark=false;
+  try{dark=localStorage.getItem('bts-acd-theme')==='dark';}catch(e){}
+  function applyTheme(){
+    document.body.classList.toggle('dark-mode',dark);
+    button.textContent=dark?'☀️ Mode jour':'🌙 Mode nuit';
+    button.setAttribute('aria-pressed',String(dark));
+  }
+  applyTheme();
+  button.addEventListener('click',function(){
+    dark=!dark;
+    try{localStorage.setItem('bts-acd-theme',dark?'dark':'light');}catch(e){}
+    applyTheme();
+  });
+  const revealItems=document.querySelectorAll('.card,.folder,.welcome-banner,.section-title');
+  if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    revealItems.forEach(el=>{el.style.opacity='0';el.style.transform='translateY(16px)';el.style.transition='opacity .65s ease,transform .65s ease';});
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{if(entry.isIntersecting){entry.target.style.opacity='1';entry.target.style.transform='translateY(0)';observer.unobserve(entry.target);}});
+    },{threshold:.08});
+    revealItems.forEach(el=>observer.observe(el));
+  }
 })();
 </script>
 
