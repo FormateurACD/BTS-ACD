@@ -396,11 +396,19 @@ body:not(.dark-mode) .folder{background:#f8fcf8}
 .badge{background:rgba(255,255,255,.22)}
 @media(hover:none){.card:hover{transform:none;box-shadow:0 8px 26px rgba(0,0,0,.2)}}
 
+
+/* Zone discrète de clic positionnée sur l'hélice ADN */
+#dna-click-zone{position:fixed;z-index:5;top:0;left:calc(82% - 62px);width:124px;height:100vh;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
+#dna-click-zone:focus-visible{outline:2px dashed rgba(40,169,224,.8);outline-offset:-8px}
+@media(max-width:650px){#dna-click-zone{left:calc(77% - 48px);width:96px}}
+@media(prefers-reduced-motion:reduce){#dna-click-zone{display:none}}
+
 </style>
 </head>
 
 <body>
 <canvas id="acd-digital-background" aria-hidden="true"></canvas>
+<button id="dna-click-zone" type="button" aria-label="Cliquer trois fois sur l’ADN pour le téléporter" title="Clique 3 fois sur l’ADN…"> </button>
 
 <a class="home-button" href="https://formateuracd.github.io/Accueil/" aria-label="Retour à l'accueil">
 ← Retour à l'accueil
@@ -642,6 +650,8 @@ class="logo">
   const ctx=canvas.getContext('2d');if(!ctx)return;
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   let w=0,h=0,dpr=1,font=15,last=0,phase=0,columns=[];
+  let dnaX=0,clickCount=0,burstUntil=0,burst=[],burstOrigin={x:0,y:0};
+  const clickZone=document.getElementById('dna-click-zone');
   const chars='01アイウエオカキクケコサシスセソDNAACGT';
   const pairs=[['A','T','#28a9e0'],['T','A','#28a9e0'],['C','G','#e4a12d'],['G','C','#e4a12d']];
   function resize(){
@@ -649,6 +659,8 @@ class="logo">
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
     font=w<600?13:16;
+    dnaX=w*(w<650?.77:.82);
+    clickZone.style.left='calc('+(w<650?77:82)+'% - '+(w<650?48:62)+'px)';
     columns=Array.from({length:Math.ceil(w/(font*1.65))},()=>Math.random()*-h/font);
   }
   function draw(t){
@@ -675,10 +687,19 @@ class="logo">
       if(y>h&&Math.random()>.97)columns[i]=0;
       columns[i]+=.5+Math.random()*.65;
     }
-    // Hélice ADN : rubans lumineux, squelette et paires de bases colorées.
-    const cx=w*(w<650?.77:.82),cy=h*.5,amp=Math.min(48,w*.078),step=w<600?27:31;
-    const top=-h*.12,bottom=h*1.12;
+    // Explosion de particules et téléportation de l'hélice après trois clics.
+    const cy=h*.5,amp=Math.min(48,w*.078),step=w<600?27:31;
     const strandColors=dark?['#5cf0c5','#65aaff']:['#087f55','#1768b5'];
+    if(t<burstUntil){
+      for(const particle of burst){
+        particle.x+=particle.vx;particle.y+=particle.vy;particle.vy+=.035;particle.life-=.018;
+        ctx.globalAlpha=Math.max(0,particle.life);
+        ctx.beginPath();ctx.arc(particle.x,particle.y,particle.r,0,Math.PI*2);
+        ctx.fillStyle=particle.color;ctx.shadowColor=particle.color;ctx.shadowBlur=12;ctx.fill();
+      }
+      ctx.globalAlpha=1;ctx.shadowBlur=0;
+    }else{
+    const cx=dnaX,top=-h*.12,bottom=h*1.12;
     for(let strand=0;strand<2;strand++){
       ctx.beginPath();
       for(let y=top;y<=bottom;y+=2){
@@ -706,13 +727,31 @@ class="logo">
       // petits repères lumineux sur les côtés
       if(index%2===0){ctx.beginPath();ctx.arc(cx,yy,2.2,0,Math.PI*2);ctx.fillStyle=dark?'#a4ffe1':'#087f55';ctx.fill();}
     }
-    // Légende discrète de la molécule
-    ctx.font='700 11px Segoe UI';ctx.textAlign='center';ctx.textBaseline='alphabetic';
-    ctx.fillStyle=dark?'rgba(180,255,220,.8)':'rgba(0,65,38,.78)';
-
+    }
+    // Fin du dessin de l'hélice (le Matrix continue pendant l'explosion).
+    }
     phase+=.014;requestAnimationFrame(draw);
   }
-  resize();window.addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
+
+  clickZone.addEventListener('click',()=>{
+    clickCount++;
+    clickZone.title='Encore '+(3-clickCount)+' clic(s)…';
+    if(clickCount<3)return;
+    clickCount=0;clickZone.title='Clique 3 fois sur l’ADN…';
+    burstOrigin={x:dnaX,y:h*.5};burst=[];
+    const colors=['#5cf0c5','#65aaff','#28a9e0','#e4a12d','#ffffff'];
+    for(let i=0;i<95;i++){
+      const angle=Math.random()*Math.PI*2,speed=1.5+Math.random()*7;
+      burst.push({x:burstOrigin.x,y:burstOrigin.y+(Math.random()-.5)*h*.65,
+        vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:1.5+Math.random()*3,
+        life:.8+Math.random()*.4,color:colors[Math.floor(Math.random()*colors.length)]});
+    }
+    burstOrigin.y=h*.5;burstUntil=performance.now()+720;
+    const options=[.62,.70,.77,.84,.91,.95].filter(v=>Math.abs(v*w-dnaX)>Math.min(170,w*.24));
+    dnaX=w*(options.length?options[Math.floor(Math.random()*options.length)]:.68);
+    clickZone.style.left='calc('+(dnaX/w*100)+'% - '+(w<650?48:62)+'px)';
+  });
+    resize();window.addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
 })();
 </script>
 
