@@ -326,10 +326,21 @@ body.dark-mode .coming{background:#3a4840;color:#d4ded7}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 
+
+/* Fond animé ADN × Matrix */
+#acd-digital-background{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.34}
+body>header,body>.welcome-banner,body>.page-layout,body>footer,body>.home-button,body>.theme-toggle{position:relative;z-index:1}
+header{background:linear-gradient(125deg,rgba(23,75,53,.94),rgba(63,143,103,.91),rgba(31,91,65,.94))}
+body.dark-mode{background:#07120e}
+body.dark-mode #acd-digital-background{opacity:.52}
+body.dark-mode header{background:linear-gradient(125deg,rgba(5,24,17,.91),rgba(13,57,38,.88),rgba(5,29,21,.93))}
+@media(prefers-reduced-motion:reduce){#acd-digital-background{display:none}}
+
 </style>
 </head>
 
 <body>
+<canvas id="acd-digital-background" aria-hidden="true"></canvas>
 
 <a class="home-button" href="https://formateuracd.github.io/Accueil/" aria-label="Retour à l'accueil">
 ← Retour à l'accueil
@@ -560,6 +571,81 @@ class="logo">
     },{threshold:.08});
     revealItems.forEach(el=>observer.observe(el));
   }
+})();
+</script>
+
+
+<script>
+(function(){
+  const canvas=document.getElementById('acd-digital-background');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced)return;
+  let w=0,h=0,dpr=1,columns=[],font=15,last=0,phase=0;
+  const chars='01アイウエオカキクケコサシスセソDNAACGT';
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    w=window.innerWidth;h=window.innerHeight;
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    canvas.style.width=w+'px';canvas.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    font=w<600?12:15;
+    columns=Array.from({length:Math.ceil(w/(font*1.7))},()=>Math.random()*-h/font);
+  }
+  function draw(t){
+    if(t-last<42){requestAnimationFrame(draw);return;}
+    last=t;
+    ctx.clearRect(0,0,w,h);
+    const dark=document.body.classList.contains('dark-mode');
+    const green=dark?'#4dff9a':'#18794e';
+    ctx.font=font+'px monospace';
+    ctx.fillStyle=green;
+    ctx.globalAlpha=dark?.52:.25;
+    for(let i=0;i<columns.length;i++){
+      const x=i*font*1.7,y=columns[i]*font;
+      const ch=chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(ch,x,y);
+      if(y>h&&Math.random()>.975)columns[i]=0;
+      columns[i]+=.45+Math.random()*.45;
+    }
+    ctx.globalAlpha=1;
+    // Double hélice verticale, dessinée comme une molécule en rotation.
+    const helixX=w*(w<650?.78:.83),centerY=h*.5;
+    const amplitude=Math.min(43,w*.075),step=w<650?17:20;
+    const rotation=phase;
+    ctx.lineWidth=1.6;
+    for(let strand=0;strand<2;strand++){
+      ctx.beginPath();
+      for(let y=-h*.08;y<h*1.08;y+=3){
+        const angle=y*.025+rotation;
+        const x=helixX+Math.sin(angle+strand*Math.PI)*amplitude;
+        if(y===-h*.08)ctx.moveTo(x,centerY+y);else ctx.lineTo(x,centerY+y);
+      }
+      ctx.strokeStyle=dark?(strand?'rgba(75,255,190,.75)':'rgba(91,190,255,.72)'):(strand?'rgba(20,126,82,.48)':'rgba(40,113,166,.4)');
+      ctx.stroke();
+    }
+    for(let y=-h*.05;y<h*1.05;y+=step){
+      const angle=y*.025+rotation;
+      const x1=helixX+Math.sin(angle)*amplitude;
+      const x2=helixX+Math.sin(angle+Math.PI)*amplitude;
+      const yy=centerY+y;
+      const pulse=(Math.sin(angle*1.7)+1)/2;
+      ctx.beginPath();ctx.moveTo(x1,yy);ctx.lineTo(x2,yy);
+      ctx.strokeStyle=dark?'rgba(130,255,190,'+(.16+pulse*.26)+')':'rgba(35,120,82,'+(.1+pulse*.2)+')';
+      ctx.lineWidth=1.1;ctx.stroke();
+      for(const x of [x1,x2]){
+        ctx.beginPath();ctx.arc(x,yy,2.1,0,Math.PI*2);
+        ctx.fillStyle=dark?'rgba(132,255,190,.78)':'rgba(35,120,82,.55)';ctx.fill();
+      }
+    }
+    phase+=.012;
+    requestAnimationFrame(draw);
+  }
+  resize();
+  window.addEventListener('resize',resize,{passive:true});
+  requestAnimationFrame(draw);
 })();
 </script>
 
