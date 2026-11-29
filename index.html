@@ -646,7 +646,7 @@ class="logo">
     // Légende discrète de la molécule
     ctx.font='700 11px Segoe UI';ctx.textAlign='center';ctx.textBaseline='alphabetic';
     ctx.fillStyle=dark?'rgba(180,255,220,.8)':'rgba(0,65,38,.78)';
-    ctx.fillText('ADN  •  A—T  /  C—G',cx,Math.min(h-18,cy+h*.43));
+
     phase+=.014;requestAnimationFrame(draw);
   }
   resize();window.addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
