@@ -384,6 +384,18 @@ body.dark-mode .folder-content{background:rgba(22,35,28,.8)}
  .card{padding:23px}
 }
 
+
+/* Optimisation fluidité : conserver le style sans filtres coûteux */
+.card,.folder,.badge{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+header::before,header::after{filter:none}
+.card,.folder{isolation:auto}
+.card{background:#1b2922}
+body:not(.dark-mode) .card{background:#f8fcf8}
+.folder{background:#1b2922}
+body:not(.dark-mode) .folder{background:#f8fcf8}
+.badge{background:rgba(255,255,255,.22)}
+@media(hover:none){.card:hover{transform:none;box-shadow:0 8px 26px rgba(0,0,0,.2)}}
+
 </style>
 </head>
 
