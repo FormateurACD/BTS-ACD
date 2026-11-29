@@ -328,7 +328,7 @@ body.dark-mode .coming{background:#3a4840;color:#d4ded7}
 
 
 /* Fond animé ADN × Matrix */
-#acd-digital-background{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.58}
+#acd-digital-background{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.72}
 body>header,body>.welcome-banner,body>.page-layout,body>footer{position:relative;z-index:1}
 body>.home-button{position:fixed;top:16px;left:16px;z-index:1100}
 body>.theme-toggle{position:fixed;top:16px;right:16px;z-index:1100}
@@ -587,73 +587,69 @@ class="logo">
 (function(){
   const canvas=document.getElementById('acd-digital-background');
   if(!canvas)return;
-  const ctx=canvas.getContext('2d');
-  if(!ctx)return;
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduced)return;
-  let w=0,h=0,dpr=1,columns=[],font=15,last=0,phase=0;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  let w=0,h=0,dpr=1,font=15,last=0,phase=0,columns=[];
   const chars='01アイウエオカキクケコサシスセソDNAACGT';
+  const pairs=[['A','T','#28a9e0'],['T','A','#28a9e0'],['C','G','#e4a12d'],['G','C','#e4a12d']];
   function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,2);
-    w=window.innerWidth;h=window.innerHeight;
+    dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    canvas.style.width=w+'px';canvas.style.height=h+'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    font=w<600?12:15;
-    columns=Array.from({length:Math.ceil(w/(font*1.7))},()=>Math.random()*-h/font);
+    canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+    font=w<600?13:16;
+    columns=Array.from({length:Math.ceil(w/(font*1.65))},()=>Math.random()*-h/font);
   }
   function draw(t){
-    if(t-last<42){requestAnimationFrame(draw);return;}
-    last=t;
+    if(t-last<38){requestAnimationFrame(draw);return;}last=t;
     ctx.clearRect(0,0,w,h);
     const dark=document.body.classList.contains('dark-mode');
-    const green=dark?'#4dff9a':'#087b43';
-    ctx.font=font+'px monospace';
-    ctx.fillStyle=green;
-    ctx.globalAlpha=dark?.52:.48;
+    // Matrix : caractères plus sombres et nets en mode clair.
+    ctx.font='600 '+font+'px monospace';ctx.textAlign='left';
     for(let i=0;i<columns.length;i++){
-      const x=i*font*1.7,y=columns[i]*font;
-      const ch=chars[Math.floor(Math.random()*chars.length)];
-      ctx.fillText(ch,x,y);
-      if(y>h&&Math.random()>.975)columns[i]=0;
-      columns[i]+=.45+Math.random()*.45;
+      const x=i*font*1.65,y=columns[i]*font;
+      ctx.fillStyle=dark?'rgba(75,255,151,.62)':'rgba(0,48,25,.82)';
+      ctx.fillText(chars[Math.floor(Math.random()*chars.length)],x,y);
+      if(y>h&&Math.random()>.97)columns[i]=0;
+      columns[i]+=.5+Math.random()*.65;
     }
-    ctx.globalAlpha=1;
-    // Double hélice verticale, dessinée comme une molécule en rotation.
-    const helixX=w*(w<650?.78:.83),centerY=h*.5;
-    const amplitude=Math.min(43,w*.075),step=w<650?17:20;
-    const rotation=phase;
-    ctx.lineWidth=1.6;
+    // Hélice ADN : rubans lumineux, squelette et paires de bases colorées.
+    const cx=w*(w<650?.77:.82),cy=h*.5,amp=Math.min(48,w*.078),step=w<600?27:31;
+    const top=-h*.12,bottom=h*1.12;
+    const strandColors=dark?['#5cf0c5','#65aaff']:['#087f55','#1768b5'];
     for(let strand=0;strand<2;strand++){
       ctx.beginPath();
-      for(let y=-h*.08;y<h*1.08;y+=3){
-        const angle=y*.025+rotation;
-        const x=helixX+Math.sin(angle+strand*Math.PI)*amplitude;
-        if(y===-h*.08)ctx.moveTo(x,centerY+y);else ctx.lineTo(x,centerY+y);
+      for(let y=top;y<=bottom;y+=2){
+        const a=y*.025+phase+strand*Math.PI;
+        const x=cx+Math.sin(a)*amp;
+        if(y===top)ctx.moveTo(x,cy+y);else ctx.lineTo(x,cy+y);
       }
-      ctx.strokeStyle=dark?(strand?'rgba(75,255,190,.75)':'rgba(91,190,255,.72)'):(strand?'rgba(0,145,75,.72)':'rgba(20,105,170,.62)');
-      ctx.stroke();
+      ctx.strokeStyle=strandColors[strand];ctx.lineWidth=5;
+      ctx.shadowColor=strandColors[strand];ctx.shadowBlur=dark?17:10;ctx.stroke();ctx.shadowBlur=0;
+      ctx.lineWidth=1.5;ctx.strokeStyle=dark?'rgba(230,255,246,.7)':'rgba(255,255,255,.82)';ctx.stroke();
     }
-    for(let y=-h*.05;y<h*1.05;y+=step){
-      const angle=y*.025+rotation;
-      const x1=helixX+Math.sin(angle)*amplitude;
-      const x2=helixX+Math.sin(angle+Math.PI)*amplitude;
-      const yy=centerY+y;
-      const pulse=(Math.sin(angle*1.7)+1)/2;
+    let index=0;
+    for(let y=top;y<=bottom;y+=step){
+      const a=y*.025+phase;
+      const x1=cx+Math.sin(a)*amp,x2=cx+Math.sin(a+Math.PI)*amp,yy=cy+y;
+      const front=Math.cos(a);
+      const pair=pairs[index++%pairs.length];
       ctx.beginPath();ctx.moveTo(x1,yy);ctx.lineTo(x2,yy);
-      ctx.strokeStyle=dark?'rgba(130,255,190,'+(.16+pulse*.26)+')':'rgba(0,125,65,'+(.22+pulse*.3)+')';
-      ctx.lineWidth=1.1;ctx.stroke();
-      for(const x of [x1,x2]){
-        ctx.beginPath();ctx.arc(x,yy,2.1,0,Math.PI*2);
-        ctx.fillStyle=dark?'rgba(132,255,190,.78)':'rgba(0,125,65,.82)';ctx.fill();
-      }
+      ctx.strokeStyle=dark?'rgba(225,255,245,.62)':'rgba(25,65,48,.42)';ctx.lineWidth=2.2;ctx.stroke();
+      [[x1,pair[0],strandColors[0]],[x2,pair[1],strandColors[1]]].forEach(([x,label,color])=>{
+        ctx.beginPath();ctx.arc(x,yy,7,0,Math.PI*2);
+        ctx.fillStyle=pair[2];ctx.shadowColor=pair[2];ctx.shadowBlur=dark?15:9;ctx.fill();ctx.shadowBlur=0;
+        ctx.fillStyle='#fff';ctx.font='bold 9px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,yy+.5);
+      });
+      // petits repères lumineux sur les côtés
+      if(index%2===0){ctx.beginPath();ctx.arc(cx,yy,2.2,0,Math.PI*2);ctx.fillStyle=dark?'#a4ffe1':'#087f55';ctx.fill();}
     }
-    phase+=.012;
-    requestAnimationFrame(draw);
+    // Légende discrète de la molécule
+    ctx.font='700 11px Segoe UI';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    ctx.fillStyle=dark?'rgba(180,255,220,.8)':'rgba(0,65,38,.78)';
+    ctx.fillText('ADN  •  A—T  /  C—G',cx,Math.min(h-18,cy+h*.43));
+    phase+=.014;requestAnimationFrame(draw);
   }
-  resize();
-  window.addEventListener('resize',resize,{passive:true});
-  requestAnimationFrame(draw);
+  resize();window.addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
 })();
 </script>
 
