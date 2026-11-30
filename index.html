@@ -889,8 +889,12 @@ class="logo">
   form.addEventListener('submit',function(event){
     event.preventDefault();
     if(codeInput.value.trim().toLocaleLowerCase('fr-FR')==='tugdual'){
+      // Masquer immédiatement le bloc d'accès, puis le retirer complètement du DOM.
+      access.hidden=true;
+      access.style.display='none';
       access.remove();
       resource.hidden=false;
+      resource.removeAttribute('hidden');
       error.textContent='';
     }else{
       error.textContent='Code incorrect. Vérifiez votre saisie.';
