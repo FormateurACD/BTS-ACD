@@ -889,7 +889,7 @@ class="logo">
   form.addEventListener('submit',function(event){
     event.preventDefault();
     if(codeInput.value.trim().toLocaleLowerCase('fr-FR')==='tugdual'){
-      access.hidden=true;
+      access.remove();
       resource.hidden=false;
       error.textContent='';
     }else{
