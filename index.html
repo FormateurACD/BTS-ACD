@@ -152,6 +152,17 @@ border:none;
 .folder-content{padding:25px;}
 .folder-content .cards{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
 .empty-folder{padding:12px 4px;color:#59665e;font-size:1.05rem;}
+.prof-access{max-width:620px;margin:4px auto;padding:24px;background:rgba(225,238,230,.55);border:1px solid rgba(67,119,85,.2);border-radius:16px}
+.prof-access>p{font-size:1rem;line-height:1.55;margin-bottom:18px;color:#355844}
+.prof-access-form label{display:block;font-weight:700;margin-bottom:8px;color:#245b40}
+.prof-access-row{display:flex;gap:10px;flex-wrap:wrap}
+.prof-access-row input{flex:1;min-width:190px;padding:13px 15px;border:1px solid #9bb9a3;border-radius:10px;font:inherit}
+.prof-access-error{min-height:1.4em;margin:10px 0 0!important;color:#a32929;font-weight:700;font-size:.95rem!important}
+.prof-resource-card{margin-top:8px}
+body.dark-mode .prof-access{background:#263d30;border-color:#456a50}
+body.dark-mode .prof-access>p,body.dark-mode .prof-access-form label{color:#d9f0df}
+body.dark-mode .prof-access-row input{background:#15231b;color:#e5eee8;border-color:#587a62}
+
 @media(max-width:650px){.folder summary{align-items:flex-start;flex-direction:column;font-size:1.3rem;padding:20px;}.folder summary small{text-align:left;}.folder-content{padding:15px;}}
 
 
@@ -456,6 +467,7 @@ class="logo">
 </div>
 <nav class="side-nav">
 <a class="nav-home" href="https://formateuracd.github.io/BTS-ACD/">🏠 <span>Accueil des ressources</span></a>
+<a href="#ressource-prof">🔒 <span>Ressource Prof</span></a>
 <details class="nav-group" open>
 <summary>💻 <span>TIM</span></summary>
 <div class="nav-sub">
@@ -585,6 +597,30 @@ class="logo">
 <h2>✅ Révisions BTSA</h2>
 <p>QCM, jeux pédagogiques et entraînements.</p>
 <span class="btn coming">Bientôt disponible</span>
+</div>
+</div>
+</div>
+</details>
+
+<details class="folder" id="ressource-prof">
+<summary><span>🔒 Ressource Prof</span><small>Accès réservé aux enseignants</small></summary>
+<div class="folder-content">
+<div class="prof-access" id="profAccess">
+<p>Cette ressource est réservée à l'équipe enseignante. Saisissez le code d'accès pour afficher l'application.</p>
+<form id="profAccessForm" class="prof-access-form">
+<label for="profAccessCode">Code d'accès</label>
+<div class="prof-access-row">
+<input id="profAccessCode" name="code" type="password" autocomplete="off" placeholder="Saisir le code" required>
+<button class="btn" type="submit">Déverrouiller</button>
+</div>
+<p class="prof-access-error" id="profAccessError" role="alert" aria-live="polite"></p>
+</form>
+</div>
+<div class="cards prof-resource-card" id="profResource" hidden>
+<div class="card">
+<h2>🧬 GENE-ACD – Les lois de Mendel (version professeur)</h2>
+<p>Accéder à l'application dédiée à l'enseignant pour préparer et accompagner l'activité sur les lois de Mendel.</p>
+<a class="btn" href="https://formateuracd.github.io/ACD-Les-lois-de-Mendel-Prof/" target="_blank" rel="noopener noreferrer">Ouvrir l'application professeur</a>
 </div>
 </div>
 </div>
@@ -842,5 +878,27 @@ class="logo">
 })();
 </script>
 
+<script>
+(function(){
+  const form=document.getElementById('profAccessForm');
+  if(!form)return;
+  const codeInput=document.getElementById('profAccessCode');
+  const error=document.getElementById('profAccessError');
+  const resource=document.getElementById('profResource');
+  const access=document.getElementById('profAccess');
+  form.addEventListener('submit',function(event){
+    event.preventDefault();
+    if(codeInput.value.trim().toLocaleLowerCase('fr-FR')==='tugdual'){
+      access.hidden=true;
+      resource.hidden=false;
+      error.textContent='';
+    }else{
+      error.textContent='Code incorrect. Vérifiez votre saisie.';
+      codeInput.value='';
+      codeInput.focus();
+    }
+  });
+})();
+</script>
 </body>
 </html>
