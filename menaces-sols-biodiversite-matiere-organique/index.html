@@ -2904,18 +2904,8 @@
         // Télécharge une copie HTML autonome de l'intégralité de l'application.
         // Le fichier conserve les quatre étapes, les dossiers, les ateliers et les fonctionnalités interactives.
         function downloadFullCoursePDF() {
-            // Sur iPad, window.print() doit être appelé directement depuis le geste
-            // de l'utilisateur. Un requestAnimationFrame peut faire perdre cette
-            // activation et empêcher l'ouverture de la feuille d'impression.
-            document.body.classList.add('full-course-pdf');
-            const restore = () => {
-                document.body.classList.remove('full-course-pdf');
-                window.removeEventListener('afterprint', restore);
-            };
-            window.addEventListener('afterprint', restore);
-            window.print();
+            window.location.href = 'https://lyceepommerit-my.sharepoint.com/:b:/r/personal/tugdual_maze_pommerit_fr/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Ftugdual%5Fmaze%5Fpommerit%5Ffr%2FDocuments%2FPRO1B%2FQu%27est%2Dce%20que%20le%20sol%2FCours%2FCorrige%5FMenaces%5FSols%5FBiodiversite%5FMatiere%5FOrganique%2Epdf&parent=%2Fpersonal%2Ftugdual%5Fmaze%5Fpommerit%5Ffr%2FDocuments%2FPRO1B%2FQu%27est%2Dce%20que%20le%20sol%2FCours&share=cQo%5F6KaVNCt0TqaArzCHolZVEgUD3Lb7jiyldArprBzh0XQycg';
         }
-
         function prepareAndPrint() {
             saveToStorage();
             document.getElementById('print-student-name').textContent = appState.studentName || 'Élève (non renseigné)';
