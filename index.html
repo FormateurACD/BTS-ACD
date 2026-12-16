@@ -197,8 +197,7 @@ body.sidebar-collapsed .sidebar-heading{justify-content:center;flex-direction:co
 body.sidebar-collapsed .nav-group summary{justify-content:center;font-size:1.25rem;}
 body.sidebar-collapsed .nav-home{text-align:center;font-size:1.2rem;}
 @media(max-width:850px){
-.page-layout{grid-template-columns:1fr;padding:16px;gap:14px;}
-.sidebar{position:relative;top:auto;max-height:none;}
+.page-layout{grid-template-columns:1fr;padding:16px;gap:14px;}.sidebar{position:relative;top:auto;max-height:none;}
 .sidebar-heading{padding-bottom:10px;}
 .side-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
 body.sidebar-collapsed .page-layout{grid-template-columns:1fr;}
@@ -399,7 +398,6 @@ body.dark-mode .folder-content{background:rgba(22,35,28,.8)}
  .card{padding:23px}
 }
 
-
 /* Optimisation fluidité : conserver le style sans filtres coûteux */
 .card,.folder,.badge{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 header::before,header::after{filter:none}
@@ -485,6 +483,7 @@ class="logo">
 <a href="https://formateuracd.github.io/La-photosynth-se/" target="_blank" rel="noopener noreferrer">Photosynthèse (application classique)</a>
 <a href="https://formateuracd.github.io/Photosynth-se-3D/" target="_blank" rel="noopener noreferrer">Photosynthèse – Un voyage en 3D</a>
 <a href="https://formateuracd.github.io/ACD-Les-lois-de-Mendel-l-ve/" target="_blank" rel="noopener noreferrer">Génétique – Pois de Mendel</a>
+<a href="https://formateuracd.github.io/Croissance-et-D-veloppement-ACD/" target="_blank" rel="noopener noreferrer">Croissance et développement</a>
 </div>
 </details>
 <details class="nav-group" open>
@@ -569,6 +568,11 @@ class="logo">
 <a class="btn" href="https://formateuracd.github.io/BTS-ACD/menaces-sols-biodiversite-matiere-organique/" target="_blank" rel="noopener noreferrer">Accéder à l'activité</a>
 </div>
 <div class="card">
+<h2>🌱 Croissance et développement</h2>
+<p>Explorer la croissance et le développement des végétaux à travers 16 activités interactives : fondamentaux, mesures, cycles biologiques et plantes modèles.</p>
+<a class="btn" href="https://formateuracd.github.io/Croissance-et-D-veloppement-ACD/" target="_blank" rel="noopener noreferrer">Accéder à l'activité</a>
+</div>
+<div class="card">
 <h2>🌾 Nutrition minérale</h2>
 <p>Activité en préparation.</p>
 <span class="btn coming">Bientôt disponible</span>
@@ -597,8 +601,7 @@ class="logo">
 <a class="btn" href="https://formateuracd.github.io/AgroTexture-GEPPA/" target="_blank" rel="noopener noreferrer">Accéder à l'activité</a>
 </div>
 <div class="card">
-<h2><img src="https://formateuracd.github.io/CertiPhyto/Certiphyto.png" alt="Logo CertiPhyto" style="width:180px;max-width:100%;height:auto;object-fit:contain;vertical-align:middle;margin-right:10px;"></h2>
-<p>Application pédagogique pour travailler la certification phytosanitaire.</p>
+<h2><img src="https://formateuracd.github.io/CertiPhyto/Certiphyto.png" alt="Logo CertiPhyto" style="width:180px;max-width:100%;height:auto;object-fit:contain;vertical-align:middle;margin-right:10px;"></h2><p>Application pédagogique pour travailler la certification phytosanitaire.</p>
 <a class="btn" href="https://formateuracd.github.io/CertiPhyto/" target="_blank" rel="noopener noreferrer">Accéder à CertiPhyto</a>
 </div>
 <div class="card">
@@ -797,8 +800,7 @@ class="logo">
       ctx.fillStyle=dark?'#83ffd0':(i%2?'#168dba':'#d99a32');
       ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=7;ctx.fill();
     }
-    ctx.globalAlpha=1;ctx.shadowBlur=0;
-    const strandColors=dark?['#5cf0c5','#65aaff']:['#087f55','#1768b5'];
+    ctx.globalAlpha=1;ctx.shadowBlur=0;    const strandColors=dark?['#5cf0c5','#65aaff']:['#087f55','#1768b5'];
     if(t<burstUntil){
       for(const particle of burst){
         particle.x+=particle.vx;particle.y+=particle.vy;particle.vy+=.035;particle.life-=.018;
